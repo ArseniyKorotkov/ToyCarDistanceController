@@ -1,6 +1,7 @@
 package by.arsy.toycardistancecontroller
 
 import android.Manifest
+import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -9,14 +10,9 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -32,6 +28,9 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+
         val vm: MainViewModel by viewModels()
         checkAndRequestPermissions()
         enableEdgeToEdge()
@@ -39,10 +38,15 @@ class MainActivity : ComponentActivity() {
             ToyCarDistanceControllerTheme {
                 val status by vm.status.collectAsState()
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
+                    DriveScreen(
                         status = status,
                         sendCommand = { vm.sendCommand(command = it) },
-                        modifier = Modifier.padding(innerPadding)
+                        modifier = Modifier
+                            .padding(innerPadding)
+                            .padding(
+                                vertical = 4.dp,
+                                horizontal = 8.dp
+                            )
                     )
                 }
             }
@@ -77,25 +81,5 @@ class MainActivity : ComponentActivity() {
         if (notGranted.isNotEmpty()) {
             requestPermissionLauncher.launch(input = notGranted.toTypedArray())
         }
-    }
-}
-
-
-@Composable
-fun Greeting(
-    status: String,
-    sendCommand: (String) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Column(modifier) {
-        Button(onClick = { sendCommand("1") }) {
-            Text("1")
-        }
-        Spacer(Modifier.padding(16.dp))
-        Button(onClick = { sendCommand("2") }) {
-            Text("2")
-        }
-        Spacer(Modifier.padding(16.dp))
-        Text("Status: $status")
     }
 }
